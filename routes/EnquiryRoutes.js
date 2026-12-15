@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { createEnquiry, getAllEnquiries, getOneEnquiry, deleteEnquiry } = require('../controllers/enquiryController');
+const { createEnquiry, getAllEnquiries, getOneEnquiry, deleteEnquiry } = require('../controllers/Enquirycontroller');
 
 router.post('/createenquiry', createEnquiry);
 router.get('/getall', getAllEnquiries);
