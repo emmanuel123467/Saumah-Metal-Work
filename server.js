@@ -3,7 +3,7 @@ const express = require('express');
 const cors = require('cors');
 require('./config/database');
 const PORT = process.env.PORT || 2000;
-const enquiryRoutes = require('./routes/enquiryRoutes');
+const enquiryRoutes = require('./routes/EnquiryRoutes');
 
 const app = express();
 
