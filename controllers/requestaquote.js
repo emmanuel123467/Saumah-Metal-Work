@@ -1,33 +1,60 @@
 const Quote = require('../models/requestaquote');
-const cloudinary = require('cloudinary')
-
+const cloudinary = require('cloudinary').v2;
 
 const createQuote = async (req, res) => {
   try {
-    const { fullName, companyName, emailAddress, phoneNumber, projectName, projectType, servicetype, projectLocation, projectDescription, projectBudget, agreeToContact, projectTimeline } = req.body;
+    const {
+      fullName,
+      companyName,
+      emailAddress,
+      phoneNumber,
+      projectName,
+      projectType,
+      serviceType, // Fixed capitalization to match schema
+      projectLocation,
+      projectDescription,
+      projectBudget,
+      agreeToContact,
+      projectTimeline
+    } = req.body;
 
-    const files = req.files
-    if (!fullName || !emailAddress || !phoneNumber || !companyName || !projectName || !projectType || !servicetype || !projectLocation || !projectDescription || !projectBudget || !agreeToContact || !projectTimeline) {
+    if (!fullName || !emailAddress || !phoneNumber || !companyName || !projectName || !projectType || !serviceType || !projectLocation || !projectDescription || !projectBudget || !agreeToContact || !projectTimeline) {
       return res.status(400).json({ success: false, message: 'Please fill all required fields' });
     }
 
-    const data = {
-      fullName, companyName, emailAddress, phoneNumber, projectName, projectType, servicetype, projectLocation, projectDescription, projectBudget, agreeToContact, projectTimeline, documents: []
-    }
-    if (files.documents) {
-            for (const file of documentsPaths){
-            const result =  await cloudinary.uploader.upload(file);
+    const uploadedDocuments = [];
 
-            const obj = {
-                fileUrl: result.secure_url,
-                fileId: result.public_id
-            }
-               data.documents.push(obj)
-               console.log(data.docs)
-            }
-        }
+    // Handle files whether Multer uses .fields() (req.files.documents) or .array() (req.files)
+    const fileList = req.files?.documents || (Array.isArray(req.files) ? req.files : []);
+
+    if (fileList.length > 0) {
+      for (const file of fileList) {
+        const result = await cloudinary.uploader.upload(file.path, {
+          resource_type: 'auto' // Allows PDFs, Word docs, etc., not just images
+        });
+
+        uploadedDocuments.push({
+          fileUrl: result.secure_url,
+          fileId: result.public_id
+        });
+      }
+    }
+
+    // Pass all fields INCLUDING documents to Quote.create
     const newQuote = await Quote.create({
-      fullName, companyName, emailAddress, phoneNumber, projectName, projectType, servicetype, projectLocation, projectDescription, projectBudget, agreeToContact, projectTimeline 
+      fullName,
+      companyName,
+      emailAddress,
+      phoneNumber,
+      projectName,
+      projectType,
+      serviceType,
+      projectLocation,
+      projectDescription,
+      projectBudget,
+      agreeToContact,
+      projectTimeline,
+      documents: uploadedDocuments
     });
 
     res.status(201).json({
@@ -40,6 +67,7 @@ const createQuote = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
 
 
 const getAllQuote = async (req, res) => {
