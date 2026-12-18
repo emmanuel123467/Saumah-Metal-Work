@@ -6,13 +6,13 @@ const createQuote = async (req, res) => {
   try {
     const { fullName, companyName, emailAddress, phoneNumber, projectName, projectType, servicetype, projectLocation, projectDescription, projectBudget, agreeToContact, projectTimeline } = req.body;
 
-    const files = request.files
+    const files = req.files
     if (!fullName || !emailAddress || !phoneNumber || !companyName || !projectName || !projectType || !servicetype || !projectLocation || !projectDescription || !projectBudget || !agreeToContact || !projectTimeline) {
       return res.status(400).json({ success: false, message: 'Please fill all required fields' });
     }
 
     const data = {
-      ullName, companyName, emailAddress, phoneNumber, projectName, projectType, servicetype, projectLocation, projectDescription, projectBudget, agreeToContact, projectTimeline, documents: []
+      fullName, companyName, emailAddress, phoneNumber, projectName, projectType, servicetype, projectLocation, projectDescription, projectBudget, agreeToContact, projectTimeline, documents: []
     }
     if (files.documents) {
             for (const file of documentsPaths){
