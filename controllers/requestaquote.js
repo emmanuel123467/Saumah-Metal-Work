@@ -1,14 +1,31 @@
 const Quote = require('../models/requestaquote');
+const cloudinary = require('cloudinary')
 
 
 const createQuote = async (req, res) => {
   try {
     const { fullName, companyName, emailAddress, phoneNumber, projectName, projectType, servicetype, projectLocation, projectDescription, projectBudget, agreeToContact, projectTimeline } = req.body;
 
+    const files = request.files
     if (!fullName || !emailAddress || !phoneNumber || !companyName || !projectName || !projectType || !servicetype || !projectLocation || !projectDescription || !projectBudget || !agreeToContact || !projectTimeline) {
       return res.status(400).json({ success: false, message: 'Please fill all required fields' });
     }
 
+    const data = {
+      ullName, companyName, emailAddress, phoneNumber, projectName, projectType, servicetype, projectLocation, projectDescription, projectBudget, agreeToContact, projectTimeline, documents: []
+    }
+    if (files.documents) {
+            for (const file of documentsPaths){
+            const result =  await cloudinary.uploader.upload(file);
+
+            const obj = {
+                fileUrl: result.secure_url,
+                fileId: result.public_id
+            }
+               data.documents.push(obj)
+               console.log(data.docs)
+            }
+        }
     const newQuote = await Quote.create({
       fullName, companyName, emailAddress, phoneNumber, projectName, projectType, servicetype, projectLocation, projectDescription, projectBudget, agreeToContact, projectTimeline 
     });

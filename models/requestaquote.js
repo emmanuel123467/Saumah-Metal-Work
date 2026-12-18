@@ -41,15 +41,11 @@ const quoteSchema = new mongoose.Schema({
     enum: ['Less then 1 Month', '1 - 3 months', '3 - 6 months', 'above 6 months', 'Long term project', 'Not yet determined'],
     required: true },
   
-  image: [{
-      imagePath: {
+  documents: {
         type: String,
-        defualt: null
+        allowNull: false,
+        defaultValue: []
       },
-      imageId: {
-        type: String,
-        defualt: null
-    }}],
 }, { timestamps: true });
 
 const Quote = mongoose.model('Quote', quoteSchema);
